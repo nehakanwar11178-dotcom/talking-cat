@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tom • Talking Cat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .cat-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto;
+        }
+        
+        .cat-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.15));
+        }
+        
+        .cat-image:active {
+            transform: scale(1.08) rotate(8deg);
+        }
+        
+        .speech-bubble {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 18px 26px;
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            max-width: 280px;
+            text-align: center;
+            font-size: 15.5px;
+            line-height: 1.45;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            border: 3px solid #60a5fa;
+        }
+        
+        .speech-bubble:after {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 12px solid transparent;
+            border-top-color: #60a5fa;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(12px);
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+        }
+        
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 12px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .action-btn:hover {
+            border-color: #60a5fa;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(96 165 250 / 0.2);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .emoji {
+            font-size: 32px;
+            margin-bottom: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .action-btn:hover .emoji {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <span class="text-4xl">🐱</span>
+                <h1 class="text-4xl font-semibold text-gray-800">Tom</h1>
+            </div>
+            <p class="text-blue-600 font-medium">Your Sweet Talking Companion</p>
+        </div>
+
+        <!-- Cat Area -->
+        <div class="bg-white rounded-3xl shadow-xl p-8 mb-8">
+            <div class="cat-container">
+                <!-- Speech Bubble -->
+                <div id="speechBubble" class="speech-bubble">
+                    <p id="bubbleText" class="text-gray-700"></p>
+                </div>
+                
+                <!-- Cat Image -->
+                <img id="catImage" 
+                     src="cat.PNG" 
+                     alt="Tom the Talking Cat"
+                     class="cat-image"
+                     onclick="petCat()">
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="bg-white rounded-3xl shadow-xl p-6 mb-8">
+            <div class="flex gap-3">
+                <input 
+                    id="userInput"
+                    type="text" 
+                    placeholder="Ask Tom anything... (e.g. Do you love me?)" 
+                    class="flex-1 px-5 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:border-blue-400 text-gray-700 placeholder-gray-400"
+                    onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button 
+                    onclick="sendMessage()"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-8 rounded-2xl font-medium transition-all active:scale-95">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <p class="text-xs text-gray-400 text-center mt-3">Tom always replies with love 💙</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="bg-white rounded-3xl shadow-xl p-8">
+            <h2 class="text-xl font-semibold text-gray-700 mb-6 text-center">Quick Actions</h2>
+            
+            <div class="button-grid">
+                <button onclick="handleAction('hungry')" class="action-btn">
+                    <div class="emoji">🍔</div>
+                    <span class="text-sm font-medium text-gray-700">Hungry</span>
+                </button>
+                
+                <button onclick="handleAction('shopping')" class="action-btn">
+                    <div class="emoji">🛍️</div>
+                    <span class="text-sm font-medium text-gray-700">Shopping</span>
+                </button>
+                
+                <button onclick="handleAction('sleep')" class="action-btn">
+                    <div class="emoji">😴</div>
+                    <span class="text-sm font-medium text-gray-700">Sleep</span>
+                </button>
+                
+                <button onclick="handleAction('play')" class="action-btn">
+                    <div class="emoji">🎮</div>
+                    <span class="text-sm font-medium text-gray-700">Play</span>
+                </button>
+                
+                <button onclick="handleAction('pet')" class="action-btn">
+                    <div class="emoji">❤️</div>
+                    <span class="text-sm font-medium text-gray-700">Pet Me</span>
+                </button>
+                
+                <button onclick="handleAction('bath')" class="action-btn">
+                    <div class="emoji">🚿</div>
+                    <span class="text-sm font-medium text-gray-700">Bath</span>
+                </button>
+                
+                <button onclick="handleAction('mood')" class="action-btn">
+                    <div class="emoji">😊</div>
+                    <span class="text-sm font-medium text-gray-700">Mood</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="text-center mt-8 text-gray-500 text-sm">
+            Click on Tom anytime • He loves you very much 🐾
+        </div>
+    </div>
+
+    <audio id="meowSound" src="meow.wav"></audio>
+    <audio id="clickSound" src="click.wav"></audio>
+    <audio id="purrSound" src="purr.wav"></audio>
+
+    <script>
+        // Action responses
+        const responses = {
+            hungry: [
+                "Meow! I'm getting so hungry... Can we have some treats please?",
+                "My tummy is rumbling! Fish or chicken would make me so happy!",
+                "I'm ready for snacks! Pretty please with a purr on top?"
+            ],
+            shopping: [
+                "I saw the cutest toy online! Can we buy it together?",
+                "New fluffy bed or scratching post? I'm dreaming about them!",
+                "Shopping for cat things with you is my favorite activity!"
+            ],
+            sleep: [
+                "Yawn\~ I'm feeling sleepy. Will you cuddle me while I nap?",
+                "I need a cozy nap in your lap please...",
+                "Dreaming of chasing mice already... zzz"
+            ],
+            play: [
+                "Yes! Let's play with the laser pointer or yarn ball!",
+                "I'm full of energy! Play with me please!",
+                "Playtime is the best time ever! 🐾"
+            ],
+            pet: [
+                "Purr purr purr... I love your gentle pets so much!",
+                "Right behind my ears... you're the best human ever ❤️",
+                "Don't stop! This feels like heaven!"
+            ],
+            bath: [
+                "A warm bath with bubbles? Only because I trust you!",
+                "Okay... but please be gentle with the water!",
+                "Fresh and clean feels nice after a bath 😌"
+            ],
+            mood: [
+                "I'm feeling super happy and loved because of you!",
+                "My heart is full of joy and purrs today!",
+                "I'm in the best mood ever when you're here!"
+            ]
+        };
+
+        // General chat responses (very cute & loving)
+        const generalReplies = [
+            "Aww, that's so sweet of you to ask! I love you too! 🥰",
+            "Meow meow! You always make me smile with your questions.",
+            "Purr\~ You're my favorite person in the whole world!",
+            "That's such a cute question! Of course I do, silly!",
+            "Hehe, I was just thinking about you too!",
+            "Yes yes yes! With all my little cat heart ❤️",
+            "You're making me blush under my fur right now!",
+            "Every day with you is the best day ever!",
+            "I wish I could give you a big cuddle right now!",
+            "You're so kind to talk to me... it makes me so happy!"
+        ];
+
+        function playSound(type) {
+            try {
+                const sound = document.getElementById(type + 'Sound');
+                if (sound) {
+                    sound.currentTime = 0;
+                    sound.play();
+                }
+            } catch(e) {}
+        }
+
+        function showMessage(text) {
+            const bubble = document.getElementById('speechBubble');
+            const bubbleText = document.getElementById('bubbleText');
+            
+            bubbleText.textContent = text;
+            bubble.classList.add('show');
+            
+            setTimeout(() => {
+                bubble.classList.remove('show');
+            }, 4800);
+        }
+
+        function animateCat() {
+            const cat = document.getElementById('catImage');
+            cat.style.transform = 'scale(1.15) rotate(6deg)';
+            setTimeout(() => {
+                cat.style.transform = 'scale(1) rotate(0deg)';
+            }, 300);
+        }
+
+        function handleAction(action) {
+            playSound('click');
+            animateCat();
+            
+            const actionResponses = responses[action];
+            const randomMsg = actionResponses[Math.floor(Math.random() * actionResponses.length)];
+            showMessage(randomMsg);
+            
+            if (action === 'pet') playSound('purr');
+            else if (action === 'play' || action === 'hungry') setTimeout(() => playSound('meow'), 250);
+        }
+
+        function petCat() {
+            playSound('meow');
+            animateCat();
+            showMessage("Meow! I love when you pet me! You're the best! 💕");
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            // Clear input
+            input.value = '';
+            
+            // Play sounds
+            playSound('click');
+            animateCat();
+            
+            // Show a cute random reply
+            const reply = generalReplies[Math.floor(Math.random() * generalReplies.length)];
+            showMessage(reply);
+            
+            // Sometimes play meow or purr
+            if (Math.random() > 0.5) {
+                setTimeout(() => playSound('meow'), 400);
+            }
+        }
+
+        // Initialize
+        function init() {
+            console.log('%cTom is ready to talk with you 💙', 'color:#3b82f6; font-weight:600;');
+            
+            setTimeout(() => {
+                showMessage("Hi human! I'm Tom. Ask me anything, I love chatting with you! 🐱");
+            }, 700);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
